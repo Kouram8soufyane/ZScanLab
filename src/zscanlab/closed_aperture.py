@@ -4,26 +4,17 @@ import numpy as np
 
 def closed_aperture(z, z0, zR, delta_phi):
     """
-    Calculate the normalized closed-aperture Z-scan transmission.
-
-    Parameters
-    ----------
-    z : array
-        Sample positions.
-    z0 : float
-        Beam waist position.
-    zR : float
-        Rayleigh length.
-    delta_phi : float
-        On-axis nonlinear phase shift.
-
-    Returns
-    -------
-    numpy.ndarray
-        Normalized transmission.
+    Calculate normalized closed-aperture Z-scan transmission
+    using the small-phase-shift approximation.
     """
 
     z = np.asarray(z, dtype=float)
+
+    if zR <= 0:
+        raise ValueError("Rayleigh length must be positive.")
+
+    if not np.all(np.isfinite(z)):
+        raise ValueError("Sample positions must be finite.")
 
     x = (z - z0) / zR
 
@@ -33,4 +24,4 @@ def closed_aperture(z, z0, zR, delta_phi):
     )
 
     return transmission
-  
+    
