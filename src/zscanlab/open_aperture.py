@@ -24,6 +24,8 @@ def open_aperture(z, z0, zR, q0):
     """
 
     z = np.asarray(z, dtype=float)
+    if zR <= 0:
+    raise ValueError("Rayleigh length must be positive.")
 
     x = (z - z0) / zR
 
