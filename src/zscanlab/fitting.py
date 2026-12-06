@@ -3,16 +3,18 @@ import numpy as np
 from scipy.optimize import curve_fit
 
 from .open_aperture import open_aperture
-from .closed_aperture import closed_aperture
 
 
 def fit_open_aperture(z, transmission):
     """
-    Fit an open-aperture Z-scan experimental curve.
+    Fit an open-aperture Z-scan curve.
+
+    Supports positive q0 (nonlinear absorption)
+    and negative q0 (saturable absorption).
 
     Returns
     -------
-    parameters : dict
+    results : dict
         Fitted z0, zR and q0 values.
     covariance : ndarray
         Parameter covariance matrix.
@@ -20,6 +22,9 @@ def fit_open_aperture(z, transmission):
 
     z = np.asarray(z, dtype=float)
     transmission = np.asarray(transmission, dtype=float)
+
+    if z.ndim != 1 or transmission.ndim != 1:
+        raise ValueError("Inputs must be one-dimensional arrays.")
 
     if z.shape != transmission.shape:
         raise ValueError("Input arrays must have the same shape.")
@@ -35,12 +40,15 @@ def fit_open_aperture(z, transmission):
     if span <= 0:
         raise ValueError("Sample positions must not all be identical.")
 
-    z0_guess = z[np.argmin(transmission)]
+    # Estimate the focal position from the largest deviation from 1
+    index = np.argmax(np.abs(transmission - 1.0))
+    z0_guess = z[index]
+
+    # Initial Rayleigh length estimate
     zr_guess = span / 10
 
-    q0_guess = 2 * np.sqrt(2) * (
-        1 - np.min(transmission)
-    )
+    # Initial q0 estimate, allowing either sign
+    q0_guess = 2 * np.sqrt(2) * (1 - transmission[index])
 
     initial_guess = [z0_guess, zr_guess, q0_guess]
 
@@ -63,4 +71,4 @@ def fit_open_aperture(z, transmission):
     }
 
     return results, covariance
-  
+    
