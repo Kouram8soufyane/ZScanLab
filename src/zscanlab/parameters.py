@@ -26,10 +26,7 @@ def calculate_beta(q0, intensity, effective_length):
             "Intensity and effective length must be positive."
         )
 
-    beta = (
-        2 * np.sqrt(2) * q0
-        / (intensity * effective_length)
-    )
+    beta = q0 / (intensity * effective_length)
 
     return beta
-  
+    
